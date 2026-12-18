@@ -176,3 +176,83 @@ body.theme-christmas .brand-logo-wrap::after {
   0% { transform: rotate(15deg) translateY(0); }
   100% { transform: rotate(22deg) translateY(-3px); }
 }
+
+
+/* ============ NAVIDAD: COMPATIBILIDAD CON STORE.JS ============ */
+
+/* CATEGORÍAS */
+body.theme-christmas .category-chip{
+  background:rgba(255,255,255,.10);
+  color:#fff;
+  border:1.5px solid rgba(212,175,55,.55);
+}
+
+body.theme-christmas .category-chip.active{
+  background:var(--gold);
+  color:#111;
+  border-color:var(--gold);
+}
+
+/* TARJETAS DE PRODUCTOS */
+body.theme-christmas .product-card{
+  border-color:rgba(212,175,55,.45);
+}
+
+body.theme-christmas .product-info h3{
+  color:#fff;
+}
+
+body.theme-christmas .product-description{
+  color:rgba(255,255,255,.72);
+}
+
+body.theme-christmas .product-price{
+  color:var(--gold);
+}
+
+body.theme-christmas .product-price del{
+  color:rgba(255,255,255,.6);
+}
+
+/* BOTÓN DE COMPRA */
+body.theme-christmas .add-cart-btn{
+  background:var(--gold);
+  color:#111;
+  border-color:var(--gold);
+}
+
+body.theme-christmas .add-cart-btn:disabled{
+  background:#333;
+  color:#aaa;
+  border-color:#555;
+}
+
+/* BADGES */
+body.theme-christmas .offer-badge{
+  background:var(--gold);
+  color:#111;
+}
+
+body.theme-christmas .soldout-badge{
+  background:#111;
+  color:var(--gold);
+  border-color:var(--gold);
+}
+
+/* BOTÓN FLOTANTE */
+body.theme-christmas .fab-stack.active .fab-info{
+  background:var(--gold);
+  color:#111;
+}
+
+/* EVITAR DESBORDAMIENTOS EN MÓVILES */
+.product-card,
+.product-info,
+.product-image-wrap{
+  min-width:0;
+}
+
+.product-info h3,
+.product-description{
+  overflow-wrap:anywhere;
+}
