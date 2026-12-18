@@ -13,7 +13,6 @@
   <link rel="apple-touch-icon" href="icons/logo.png">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/navidad.css">
@@ -21,10 +20,8 @@
 
 <body>
 
-  <!-- HEADER -->
   <header class="app-header">
     <div class="header-inner">
-
       <div class="brand">
         <div class="brand-logo-wrap">
           <div class="brand-snow"></div>
@@ -34,7 +31,6 @@
       </div>
 
       <div style="display:flex;gap:8px;align-items:center;">
-
         <button class="icon-btn install-btn hidden" id="installBtn" aria-label="Instalar App">
           <i class="fa-solid fa-download"></i>
         </button>
@@ -43,20 +39,12 @@
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="cart-badge" id="cartBadge">0</span>
         </button>
-
       </div>
     </div>
 
     <div class="search-wrap">
       <i class="fa-solid fa-magnifying-glass"></i>
-
-      <input
-        type="search"
-        id="searchInput"
-        placeholder="Buscar productos..."
-        autocomplete="off"
-      >
-
+      <input type="search" id="searchInput" placeholder="Buscar productos..." autocomplete="off">
       <button class="clear-search hidden" id="clearSearch" aria-label="Limpiar">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -65,13 +53,7 @@
     <nav class="categories" id="categoriesNav" aria-label="Categorías"></nav>
   </header>
 
-  <!-- MAIN -->
   <main id="main">
-
-    <section class="hero" id="hero">
-      <h1>Bienvenido a Kelebek</h1>
-      <p>Tu tienda de confianza</p>
-    </section>
 
     <section class="offers-section hidden" id="offersSection">
       <h2 class="section-title">
@@ -95,7 +77,6 @@
 
   </main>
 
-  <!-- CONTACTOS Y UBICACIÓN -->
   <div class="fab-stack" id="fabStack">
 
     <div class="location-panel" id="locationPanel" aria-hidden="true">
@@ -103,18 +84,14 @@
         <h3 class="info-title">
           <i class="fa-solid fa-location-dot"></i> Ubicación
         </h3>
-
         <p class="info-text" id="locationAddress"></p>
-
         <a class="info-btn" id="locationMapBtn" target="_blank" rel="noopener">
-          <i class="fa-solid fa-map-location-dot"></i>
-          Ver en el mapa
+          <i class="fa-solid fa-map-location-dot"></i> Ver en el mapa
         </a>
       </div>
     </div>
 
     <div class="fab-actions" id="fabActions">
-
       <a class="fab-mini" id="fabInstagram" target="_blank" rel="noopener" aria-label="Instagram">
         <i class="fa-brands fa-instagram"></i>
       </a>
@@ -130,26 +107,18 @@
       <button class="fab-mini" id="fabCall" aria-label="Llamar">
         <i class="fa-solid fa-phone"></i>
       </button>
-
     </div>
 
     <button class="fab fab-info" id="infoFab" aria-label="Información de la tienda">
       <i class="fa-solid fa-info"></i>
     </button>
-
   </div>
 
-  <!-- CARRITO -->
   <div class="drawer-overlay" id="drawerOverlay"></div>
 
   <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
-
     <header class="cart-header">
-      <h2>
-        <i class="fa-solid fa-cart-shopping"></i>
-        Carrito
-      </h2>
-
+      <h2><i class="fa-solid fa-cart-shopping"></i> Carrito</h2>
       <button class="icon-btn" id="closeCart" aria-label="Cerrar">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -158,41 +127,30 @@
     <div class="cart-body" id="cartBody"></div>
 
     <footer class="cart-footer">
-
       <div class="cart-total">
         <span>Total</span>
         <strong id="cartTotal">$0.00</strong>
       </div>
 
       <div class="cart-footer-actions">
-
         <button class="btn-secondary" id="clearCart">
-          <i class="fa-solid fa-trash"></i>
-          Vaciar
+          <i class="fa-solid fa-trash"></i> Vaciar
         </button>
 
         <button class="btn-primary" id="checkoutBtn">
-          <i class="fa-brands fa-whatsapp"></i>
-          Pedir
+          <i class="fa-brands fa-whatsapp"></i> Pedir
         </button>
-
       </div>
-
     </footer>
   </aside>
 
-  <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
-
     <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar">
       <i class="fa-solid fa-xmark"></i>
     </button>
-
     <img id="lightboxImg" src="" alt="">
-
   </div>
 
-  <!-- SCRIPTS NUEVOS -->
   <script src="js/config.js"></script>
   <script src="js/store.js"></script>
   <script src="js/navidad.js"></script>
