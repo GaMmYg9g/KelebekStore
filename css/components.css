@@ -383,3 +383,175 @@
   transition:.2s;
 }
 .lightbox-close:active{transform:scale(.9);background:var(--gold);color:var(--black)}
+
+/* ============ COMPATIBILIDAD CON STORE.JS ACTUAL ============ */
+
+/* TARJETAS DE PRODUCTOS */
+.product-image-wrap{
+  position:relative;
+  aspect-ratio:1/1;
+  overflow:hidden;
+  background:var(--gray-50);
+  cursor:zoom-in;
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+
+.product-image{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .4s;
+}
+
+.product-card:hover .product-image{
+  transform:scale(1.05);
+}
+
+.offer-badge,
+.soldout-badge{
+  position:absolute;
+  top:8px;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:.68rem;
+  font-weight:800;
+  z-index:4;
+}
+
+.offer-badge{
+  left:8px;
+  background:var(--gold);
+  color:var(--black);
+}
+
+.soldout-badge{
+  right:8px;
+  background:var(--black);
+  color:var(--gold);
+  border:1px solid var(--gold);
+}
+
+.product-info h3{
+  font-size:.88rem;
+  font-weight:700;
+  color:var(--black);
+  line-height:1.3;
+}
+
+.product-description{
+  font-size:.75rem;
+  color:var(--gray-600);
+  line-height:1.4;
+}
+
+.product-price{
+  margin-top:auto;
+  padding-top:8px;
+  font-size:.85rem;
+  font-weight:800;
+  color:var(--black);
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.product-price del{
+  display:block;
+  color:var(--gray-600);
+  font-size:.75rem;
+  font-weight:500;
+}
+
+.add-cart-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  width:100%;
+  padding:10px 8px;
+  margin-top:8px;
+  border-radius:9px;
+  background:var(--black);
+  color:var(--gold);
+  border:1.5px solid var(--gold);
+  font-size:.78rem;
+  font-weight:700;
+}
+
+.add-cart-btn:disabled{
+  background:var(--gray-100);
+  color:var(--gray-600);
+  border-color:var(--gray-300);
+}
+
+/* CARRITO ACTUAL */
+.cart-item img{
+  width:64px;
+  height:64px;
+  border-radius:9px;
+  object-fit:cover;
+  background:var(--white);
+}
+
+.cart-item-info strong{
+  font-size:.82rem;
+  color:var(--black);
+}
+
+.cart-item-info > span{
+  font-size:.78rem;
+  font-weight:700;
+  color:var(--gold-dark);
+}
+
+.quantity-controls{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:5px;
+}
+
+.quantity-controls button{
+  width:26px;
+  height:26px;
+  border-radius:6px;
+  background:var(--white);
+  border:1px solid var(--gray-300);
+  font-weight:800;
+}
+
+.empty-cart{
+  text-align:center;
+  padding:45px 15px;
+  color:var(--gray-600);
+}
+
+/* BOTONES FLOTANTES: CLASE QUE USA STORE.JS */
+.fab-stack.active .fab-actions{
+  max-height:280px !important;
+  opacity:1 !important;
+  margin-bottom:10px !important;
+  pointer-events:auto !important;
+}
+
+.fab-stack.active .fab-info{
+  background:var(--gold) !important;
+  color:var(--black) !important;
+  transform:rotate(45deg) !important;
+}
+
+/* AJUSTES PARA MÓVILES */
+@media(max-width:380px){
+  .product-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .product-info{
+    padding:9px;
+  }
+
+  .add-cart-btn{
+    font-size:.72rem;
+    padding:9px 5px;
+  }
+}
