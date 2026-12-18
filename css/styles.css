@@ -911,3 +911,8 @@ main{
     font-size:.7rem;
   }
 }
+
+/* Ocultar información flotante mientras el carrito está abierto */
+.fab-stack.cart-open {
+  display: none !important;
+}
