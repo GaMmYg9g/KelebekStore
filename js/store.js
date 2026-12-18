@@ -270,16 +270,22 @@
   }
 
   function openCart() {
-    $("cartDrawer")?.classList.add("open");
-    $("drawerOverlay")?.classList.add("open");
-    $("cartDrawer")?.setAttribute("aria-hidden", "false");
-  }
+  $("cartDrawer")?.classList.add("open");
+  $("drawerOverlay")?.classList.add("open");
+  $("cartDrawer")?.setAttribute("aria-hidden", "false");
 
-  function closeCart() {
-    $("cartDrawer")?.classList.remove("open");
-    $("drawerOverlay")?.classList.remove("open");
-    $("cartDrawer")?.setAttribute("aria-hidden", "true");
-  }
+  // Ocultar el botón flotante de información
+  $("fabStack")?.classList.add("cart-open");
+}
+
+function closeCart() {
+  $("cartDrawer")?.classList.remove("open");
+  $("drawerOverlay")?.classList.remove("open");
+  $("cartDrawer")?.setAttribute("aria-hidden", "true");
+
+  // Mostrar nuevamente el botón de información
+  $("fabStack")?.classList.remove("cart-open");
+}
 
   function checkout() {
     if (!cart.length) {
