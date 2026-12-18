@@ -1,178 +1,100 @@
-/* ============================================
-   TEMA AUTOMÁTICO: NAVIDAD
-   ============================================ */
 
-body.theme-christmas {
-  /* Sobrescribimos las variables globales */
-  --black: #0a2e1d; /* Verde pino oscuro */
-  --gold: #d62828;  /* Rojo navideño */
-  --gold-dark: #9d0208;
-  --gradient-border: linear-gradient(135deg, #0a2e1d 0%, #0a2e1d 45%, #d62828 55%, #d62828 100%);
-  
-  /* Fondo con tono invernal */
-  background-image: linear-gradient(135deg, #e8f4f8 0%, #ffffff 100%);
+/* =========================================
+   KELEBEK STORE — TEMPORADA NAVIDEÑA
+========================================= */
+
+:root {
+  --christmas-red: #c6283d;
+  --christmas-green: #176b45;
+  --christmas-gold: #e6b94f;
 }
 
-/* Fondo general más claro para que resalte el rojo y verde */
-body.theme-christmas::before {
-  background: rgba(255, 255, 255, 0.90);
+/* DECORACIÓN NAVIDEÑA */
+
+.christmas-theme {
+  --pink: var(--christmas-red);
+  --pink-dark: #a51f32;
+  --pink-light: #fff0f0;
 }
 
-/* Header en verde pino */
-body.theme-christmas .app-header {
-  background: #0a2e1d;
-  border-bottom: 2px solid #d62828;
-}
-
-/* El nombre de la tienda en blanco para que contraste */
-body.theme-christmas .brand {
-  color: #ffffff; 
-}
-
-body.theme-christmas .brand-logo {
-  border-color: #ffffff;
-  box-shadow: 0 0 14px rgba(255, 255, 255, 0.7);
-}
-
-/* Botón del carrito en rojo */
-body.theme-christmas .cart-btn {
-  background: #d62828;
-  color: #ffffff;
-  border-color: #ffffff;
-  box-shadow: 0 0 14px rgba(214, 40, 40, 0.6);
-}
-
-/* Botones de categorías */
-body.theme-christmas .cat-btn {
-  color: #0a2e1d;
-  background: rgba(255, 255, 255, 0.8);
-}
-body.theme-christmas .cat-btn.active {
-  background: #d62828;
-  color: #ffffff;
-}
-body.theme-christmas .cat-btn.active i {
-  color: #ffffff;
-}
-
-/* Botón de info flotante */
-body.theme-christmas .fab-info {
-  background: #d62828;
-  color: #ffffff;
-  border-color: #0a2e1d;
-}
-
-body.theme-christmas .fab-stack.open .fab-info {
-  background: #0a2e1d;
-  color: #ffffff;
-}
-
-/* Títulos de sección */
-body.theme-christmas .section-title {
-  color: #0a2e1d;
-  border-left-color: #d62828;
-}
-body.theme-christmas .section-title i {
-  color: #d62828;
-}
-
-/* Tarjetas y modales con sombra navideña */
-body.theme-christmas .product-card,
-body.theme-christmas .info-card,
-body.theme-christmas .modal-box {
-  background: #ffffff;
-  box-shadow: 0 4px 15px rgba(10, 46, 29, 0.15);
-}
-
-/* Botón de comprar */
-body.theme-christmas .buy-btn {
-  background: #d62828;
-  color: #ffffff;
-  border-color: #d62828;
-}
-body.theme-christmas .buy-btn:active {
-  background: #ffffff;
-  color: #d62828;
-}
-
-/* Botón de Pedir en el carrito */
-body.theme-christmas .btn-primary {
-  background: #d62828;
-  color: #ffffff;
-  border-color: #d62828;
-}
-body.theme-christmas .btn-primary:active {
-  background: #0a2e1d;
-  color: #ffffff;
-}
-
-/* ============================================
-   DECORACIÓN DEL LOGO (GORRO Y NIEVE)
-   ============================================ */
-
-/* Contenedor relativo para posicionar la nieve y el gorro */
-.brand-logo-wrap {
+.christmas-banner {
   position: relative;
-  width: 52px;
-  height: 52px;
-  flex: 0 0 auto;
+  overflow: hidden;
+  padding: 18px;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(
+    120deg,
+    var(--christmas-green),
+    #248454
+  );
+  text-align: center;
 }
 
-/* Ajustamos el logo para que llene el contenedor */
-.brand-logo-wrap .brand-logo {
-  width: 100%;
-  height: 100%;
-  /* Mantiene tus bordes y sombras originales */
+.christmas-banner h2 {
+  margin: 0 0 8px;
+  color: white;
+  font-size: clamp(22px, 4vw, 34px);
 }
 
-/* LA NIEVE (Solo se ve en navidad) */
-body.theme-christmas .brand-snow {
+.christmas-banner p {
+  margin: 0;
+  color: #fff;
+}
+
+.christmas-banner::before,
+.christmas-banner::after {
   position: absolute;
-  inset: 0;
-  border-radius: 12px;
-  z-index: 3; /* Por encima de la imagen */
+  font-size: 28px;
   pointer-events: none;
-  /* Patrón de puntos blancos para la nieve */
-  background-image: 
-    radial-gradient(circle, #ffffff 2px, transparent 2.5px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1.5px, transparent 2px);
-  background-size: 16px 16px, 24px 24px;
-  background-position: 0 0, 8px 12px;
-  /* Animación de caída */
-  animation: snowfall 3s linear infinite;
-  /* Recorta la nieve para que no se salga del cuadro */
-  clip-path: inset(0 round 12px);
-  /* Brillo helado en la parte superior */
-  box-shadow: inset 0 10px 10px -10px rgba(255,255,255,0.8);
 }
 
-/* EL GORRO DE SANTA (Solo se ve en navidad) */
-body.theme-christmas .brand-logo-wrap::after {
-  content: '';
-  position: absolute;
-  top: -20px;
-  right: -12px;
-  width: 45px;
-  height: 45px;
-  z-index: 4; /* Por encima de todo */
-  /* SVG del gorro de Santa */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M 10 80 Q 50 100 90 80 L 85 55 Q 50 65 15 55 Z' fill='%23ffffff'/%3E%3Cpath d='M 15 55 Q 50 -20 85 20 Q 70 50 85 55 Q 50 65 15 55 Z' fill='%23d62828'/%3E%3Ccircle cx='85' cy='20' r='12' fill='%23ffffff'/%3E%3C/svg%3E");
-  background-size: contain;
-  background-repeat: no-repeat;
-  /* Un poco de rotación para que se vea desenfadado */
-  transform: rotate(15deg); 
-  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.4));
-  /* Animación de balanceo */
-  animation: hatBounce 2s ease-in-out infinite alternate;
+.christmas-banner::before {
+  content: "✦";
+  top: 12px;
+  left: 18px;
+  color: var(--christmas-gold);
 }
 
-/* Animaciones */
-@keyframes snowfall {
-  0% { background-position: 0 0, 8px 12px; }
-  100% { background-position: 0 16px, 8px 36px; }
+.christmas-banner::after {
+  content: "❄";
+  right: 18px;
+  bottom: 10px;
+  color: white;
 }
 
-@keyframes hatBounce {
-  0% { transform: rotate(15deg) translateY(0); }
-  100% { transform: rotate(22deg) translateY(-3px); }
+/* DETALLES DORADOS */
+
+.christmas-theme .btn-primary {
+  color: #3c2810;
+  background: var(--christmas-gold);
+}
+
+.christmas-theme .btn-primary:hover {
+  background: #f2ce72;
+}
+
+.christmas-theme .offer-badge {
+  background: var(--christmas-red);
+}
+
+/* ADORNOS */
+
+.christmas-decoration {
+  color: var(--christmas-red);
+}
+
+.christmas-decoration .gold {
+  color: var(--christmas-gold);
+}
+
+/* RESPETO A MOVIMIENTO REDUCIDO */
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-theme *,
+  .christmas-theme *::before,
+  .christmas-theme *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
