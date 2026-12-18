@@ -1,7 +1,8 @@
 
 /* ==========================================
    KELEBEK STORE — TEMA NAVIDEÑO
-   Basado en el CSS original de Kelebek
+   Verde, rojo y blanco
+   Gorrito de Santa y nieve en el logo
 ========================================== */
 
 :root {
@@ -33,12 +34,85 @@ body.christmas-theme::before {
 /* LOGO Y NOMBRE */
 
 .christmas-theme .brand {
-  color: white;
+  color: var(--nav-white);
 }
 
+.christmas-theme .brand-logo-wrap {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Imagen original del logo */
+
 .christmas-theme .brand-logo {
+  position: relative;
+  z-index: 1;
   border-color: var(--nav-gold);
   box-shadow: 0 0 14px rgba(233,189,82,.55);
+}
+
+/* Nieve animada sobre el icono */
+
+.christmas-theme .brand-logo-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 12px;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, white 98%, transparent),
+    radial-gradient(2px 2px at 80% 35%, white 98%, transparent),
+    radial-gradient(1.5px 1.5px at 35% 65%, white 98%, transparent),
+    radial-gradient(2px 2px at 65% 85%, white 98%, transparent),
+    radial-gradient(1.5px 1.5px at 90% 75%, white 98%, transparent);
+  background-size: 58px 58px;
+  animation: logoSnow 3s linear infinite;
+}
+
+/* Gorrito de Santa */
+
+.christmas-theme .brand-logo-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  width: 34px;
+  height: 30px;
+  top: -10px;
+  right: -7px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  transform: rotate(12deg);
+  transform-origin: bottom center;
+  animation: hatBounce 2.5s ease-in-out infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 65'%3E%3Cpath d='M10 47 Q18 14 58 5 Q52 28 70 43 Z' fill='%23cf2938' stroke='%239d1725' stroke-width='2'/%3E%3Cpath d='M10 47 Q38 34 70 43 L69 53 Q37 47 9 57 Z' fill='white' stroke='%23dddddd' stroke-width='2'/%3E%3Ccircle cx='59' cy='7' r='8' fill='white' stroke='%23dddddd' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+@keyframes logoSnow {
+  0% {
+    background-position: 0 0;
+    opacity: .9;
+  }
+  100% {
+    background-position: 0 58px;
+    opacity: .65;
+  }
+}
+
+@keyframes hatBounce {
+  0%, 100% {
+    transform: rotate(12deg) translateY(0);
+  }
+  50% {
+    transform: rotate(5deg) translateY(-2px);
+  }
 }
 
 /* CARRITO */
@@ -157,6 +231,19 @@ body.christmas-theme::before {
   color: white;
 }
 
+/* BOTONES GENERALES */
+
+.christmas-theme .btn-primary {
+  background: var(--nav-red);
+  color: white;
+  border-color: var(--nav-red);
+}
+
+.christmas-theme .btn-secondary {
+  color: var(--nav-green);
+  border-color: var(--nav-green);
+}
+
 /* BOTONES FLOTANTES */
 
 .christmas-theme .fab-mini,
@@ -181,6 +268,16 @@ body.christmas-theme::before {
   border-left: 3px solid var(--nav-red);
 }
 
+/* DOMICILIO */
+
+.christmas-theme .cart-domicilio-banner.active {
+  border-color: var(--nav-red);
+}
+
+.christmas-theme .domicilio-toggle input[type="checkbox"] {
+  accent-color: var(--nav-red);
+}
+
 /* MÓVILES */
 
 @media (max-width: 600px) {
@@ -190,5 +287,14 @@ body.christmas-theme::before {
 
   .christmas-theme .hero {
     padding-top: 40px;
+  }
+}
+
+/* RESPETO A REDUCCIÓN DE MOVIMIENTO */
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-theme .brand-logo-wrap::before,
+  .christmas-theme .brand-logo-wrap::after {
+    animation: none;
   }
 }
