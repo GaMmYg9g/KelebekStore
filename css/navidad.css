@@ -1,100 +1,170 @@
 
-/* =========================================
-   KELEBEK STORE — TEMPORADA NAVIDEÑA
-========================================= */
+/* ==========================================
+   KELEBEK STORE — TEMA NAVIDEÑO
+   Diseño basado en la captura de referencia
+========================================== */
 
 :root {
-  --christmas-red: #c6283d;
-  --christmas-green: #176b45;
-  --christmas-gold: #e6b94f;
+  --nav-green: #073b29;
+  --nav-green-light: #174b36;
+  --nav-red: #cf2938;
+  --nav-white: #ffffff;
+  --nav-gold: #e9bd52;
 }
 
-/* DECORACIÓN NAVIDEÑA */
-
-.christmas-theme {
-  --pink: var(--christmas-red);
-  --pink-dark: #a51f32;
-  --pink-light: #fff0f0;
+body.christmas-theme {
+  background: #ffffff;
+  color: var(--nav-green);
 }
 
-.christmas-banner {
-  position: relative;
-  overflow: hidden;
-  padding: 18px;
-  border-radius: 18px;
+/* ENCABEZADO */
+
+.christmas-theme header {
+  background: var(--nav-green);
   color: white;
-  background: linear-gradient(
-    120deg,
-    var(--christmas-green),
-    #248454
-  );
+  border-bottom: 4px solid var(--nav-red);
+}
+
+/* LOGO Y NOMBRE */
+
+.christmas-theme header h1,
+.christmas-theme .logo-text {
+  color: white;
+}
+
+/* BUSCADOR */
+
+.christmas-theme .search-box,
+.christmas-theme .search-container {
+  background: var(--nav-green-light);
+  border-radius: 16px;
+}
+
+.christmas-theme .search-box input,
+.christmas-theme .search-container input {
+  color: white;
+}
+
+.christmas-theme input::placeholder {
+  color: #bdcfc5;
+}
+
+/* CATEGORÍAS */
+
+.christmas-theme .category-btn,
+.christmas-theme .category-chip {
+  color: var(--nav-green);
+  background: #e9eeeb;
+  border-radius: 35px;
+}
+
+.christmas-theme .category-btn.active,
+.christmas-theme .category-chip.active {
+  color: white;
+  background: var(--nav-red);
+}
+
+/* CARRITO */
+
+.christmas-theme .cart-button,
+.christmas-theme #cartButton {
+  color: white;
+  background: var(--nav-red);
+  border: 3px solid white;
+  border-radius: 50%;
+}
+
+/* PRESENTACIÓN */
+
+.christmas-theme .hero {
+  color: var(--nav-green);
+  background: white;
   text-align: center;
 }
 
-.christmas-banner h2 {
-  margin: 0 0 8px;
+.christmas-theme .hero h1 {
+  color: var(--nav-green);
+  font-weight: 900;
+}
+
+.christmas-theme .hero p {
+  color: #777777;
+}
+
+/* TÍTULOS DE SECCIÓN */
+
+.christmas-theme .section-title {
+  color: var(--nav-green);
+  border-left: 7px solid var(--nav-red);
+  padding-left: 14px;
+  font-weight: 900;
+}
+
+/* TARJETAS DE PRODUCTOS */
+
+.christmas-theme .product-card {
+  background: white;
+  color: var(--nav-green);
+  border: 3px solid var(--nav-red);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,.09);
+}
+
+.christmas-theme .product-card h3,
+.christmas-theme .product-card .product-name {
+  color: var(--nav-green);
+}
+
+.christmas-theme .product-card .price {
+  color: var(--nav-green);
+  font-weight: 900;
+}
+
+/* BOTONES DE COMPRA */
+
+.christmas-theme .product-card button,
+.christmas-theme .buy-button {
+  background: var(--nav-red);
   color: white;
-  font-size: clamp(22px, 4vw, 34px);
+  border: none;
+  border-radius: 13px;
+  font-weight: 800;
 }
 
-.christmas-banner p {
-  margin: 0;
-  color: #fff;
-}
+/* AGOTADOS Y OFERTAS */
 
-.christmas-banner::before,
-.christmas-banner::after {
-  position: absolute;
-  font-size: 28px;
-  pointer-events: none;
-}
-
-.christmas-banner::before {
-  content: "✦";
-  top: 12px;
-  left: 18px;
-  color: var(--christmas-gold);
-}
-
-.christmas-banner::after {
-  content: "❄";
-  right: 18px;
-  bottom: 10px;
-  color: white;
-}
-
-/* DETALLES DORADOS */
-
-.christmas-theme .btn-primary {
-  color: #3c2810;
-  background: var(--christmas-gold);
-}
-
-.christmas-theme .btn-primary:hover {
-  background: #f2ce72;
-}
-
+.christmas-theme .soldout-badge,
 .christmas-theme .offer-badge {
-  background: var(--christmas-red);
+  background: var(--nav-red);
+  color: white;
 }
 
-/* ADORNOS */
+/* MENSAJE NAVIDEÑO */
 
-.christmas-decoration {
-  color: var(--christmas-red);
+.christmas-theme .christmas-banner {
+  background: var(--nav-green);
+  color: white;
+  border-bottom: 3px solid var(--nav-gold);
+  text-align: center;
 }
 
-.christmas-decoration .gold {
-  color: var(--christmas-gold);
+/* CARRITO LATERAL */
+
+.christmas-theme .cart-drawer {
+  background: white;
+  border-left: 3px solid var(--nav-red);
 }
 
-/* RESPETO A MOVIMIENTO REDUCIDO */
+/* MÓVILES */
 
-@media (prefers-reduced-motion: reduce) {
-  .christmas-theme *,
-  .christmas-theme *::before,
-  .christmas-theme *::after {
-    animation: none !important;
-    transition: none !important;
+@media (max-width: 600px) {
+  .christmas-theme .product-card {
+    border-radius: 19px;
+  }
+
+  .christmas-theme .hero {
+    padding-top: 45px;
+    padding-bottom: 30px;
   }
 }
