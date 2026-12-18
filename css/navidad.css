@@ -262,3 +262,13 @@ body.theme-christmas .fab-stack.active .fab-info {
     animation: none;
   }
 }
+
+/* LOGO CON BORDES SUAVEMENTE REDONDEADOS */
+.brand-logo {
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.brand-logo-wrap {
+  border-radius: 10px;
+}
