@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="KelebekStore: encuentra productos, ofertas y realiza tus pedidos fácilmente.">
+  <title>KelebekStore</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/logo.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/navidad.css">
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img src="icons/logo.png" alt="KelebekStore" class="brand-logo">
+        </div>
+        <span>KelebekStore</span>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="icon-btn install-btn hidden" id="installBtn" aria-label="Instalar aplicación">
+          <i class="fa-solid fa-download"></i>
+        </button>
+        <button class="icon-btn cart-btn" id="cartBtn" aria-label="Abrir carrito">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" id="searchInput" placeholder="Buscar productos..." autocomplete="off">
+      <button class="clear-search hidden" id="clearSearch" aria-label="Limpiar búsqueda">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <nav class="categories" id="categoriesNav" aria-label="Categorías"></nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="hero">
+      <h1>¡Bienvenido a KelebekStore!</h1>
+      <p>Descubre nuestros productos y ofertas.</p>
+    </section>
+
+    <section class="offers-section hidden" id="offersSection">
+      <h2 class="section-title">
+        <i class="fa-solid fa-tags"></i> Ofertas
+      </h2>
+      <div class="product-grid" id="offersGrid"></div>
+    </section>
+
+    <section class="products-section">
+      <h2 class="section-title" id="sectionTitle">
+        <i class="fa-solid fa-box"></i> Todos los productos
+      </h2>
+      <div class="product-grid" id="productsGrid"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <i class="fa-solid fa-box-open"></i>
+        <p>No se encontraron productos.</p>
+      </div>
+    </section>
+
+    <p id="connectionStatus" style="text-align:center;padding:12px;font-size:13px"></p>
+  </main>
+
+  <div class="fab-stack" id="fabStack">
+    <div class="location-panel" id="locationPanel" aria-hidden="true">
+      <div class="info-card">
+        <h3 class="info-title">
+          <i class="fa-solid fa-location-dot"></i> Ubicación
+        </h3>
+        <p class="info-text" id="locationAddress"></p>
+        <a class="info-btn" id="locationMapBtn" target="_blank" rel="noopener">
+          <i class="fa-solid fa-map-location-dot"></i> Ver en el mapa
+        </a>
+      </div>
+    </div>
+
+    <div class="fab-actions" id="fabActions">
+      <a class="fab-mini" id="fabInstagram" target="_blank" rel="noopener" aria-label="Instagram">
+        <i class="fa-brands fa-instagram"></i>
+      </a>
+      <a class="fab-mini" id="fabWhatsapp" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+      </a>
+      <button class="fab-mini" id="fabMaps" aria-label="Ubicación" aria-expanded="false">
+        <i class="fa-solid fa-location-dot"></i>
+      </button>
+      <button class="fab-mini" id="fabCall" aria-label="Llamar">
+        <i class="fa-solid fa-phone"></i>
+      </button>
+    </div>
+
+    <button class="fab fab-info" id="infoFab" aria-label="Información de la tienda">
+      <i class="fa-solid fa-info"></i>
+    </button>
+  </div>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <header class="cart-header">
+      <h2><i class="fa-solid fa-cart-shopping"></i> Mi carrito</h2>
+      <button class="icon-btn" id="closeCart" aria-label="Cerrar carrito">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+
+    <div class="cart-body" id="cartBody"></div>
+
+    <footer class="cart-footer">
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cartTotal">$0.00</strong>
+      </div>
+      <div class="cart-footer-actions">
+        <button class="btn-secondary" id="clearCart">
+          <i class="fa-solid fa-trash"></i> Vaciar
+        </button>
+        <button class="btn-primary" id="checkoutBtn">
+          <i class="fa-brands fa-whatsapp"></i> Hacer pedido
+        </button>
+      </div>
+    </footer>
+  </aside>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar imagen">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <img id="lightboxImg" src="" alt="Imagen del producto">
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/navidad.js"></script>
+  <script src="js/install.js"></script>
+</body>
+</html>
