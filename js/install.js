@@ -1,95 +1,87 @@
-/* ============================================================
-   LÓGICA DE INSTALACIÓN DE LA PWA
-   ============================================================ */
 
-document.addEventListener('DOMContentLoaded', () => {
-  const installBtn = document.getElementById('installBtn');
-  let deferredPrompt;
+/* =========================================
+   KELEBEK STORE — INSTALACIÓN PWA
+========================================= */
 
-  // 1. Detectar si ya está instalada (Standalone)
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  
-  if (isStandalone) {
-    // Si ya está instalada, no mostramos nada
-    installBtn.classList.add('hidden');
-    return;
-  }
+(() => {
+  "use strict";
 
-  // 2. Detectar si es iOS (iPhone/iPad)
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  let installPrompt = null;
 
-  if (isIOS) {
-    // En iOS, no existe el evento nativo, así que mostramos el botón directamente
-    // y al tocarlo mostramos el tutorial
-    installBtn.classList.remove('hidden');
-    installBtn.addEventListener('click', () => {
-      mostrarTutorialIOS();
+  const createInstallButton = () => {
+    if (document.getElementById("installAppButton")) return;
+
+    const button = document.createElement("button");
+    button.id = "installAppButton";
+    button.type = "button";
+    button.textContent = "📲 Instalar KelebekStore";
+    button.setAttribute("aria-label", "Instalar KelebekStore");
+
+    Object.assign(button.style, {
+      position: "fixed",
+      left: "16px",
+      bottom: "18px",
+      zIndex: "1500",
+      padding: "12px 16px",
+      border: "0",
+      borderRadius: "30px",
+      background: "#ec4899",
+      color: "#ffffff",
+      fontWeight: "700",
+      fontSize: "13px",
+      boxShadow: "0 5px 18px rgba(0,0,0,.18)",
+      cursor: "pointer",
+      display: "none"
     });
-    return;
-  }
 
-  // 3. Android / PC (Chrome, Edge, etc.)
-  window.addEventListener('beforeinstallprompt', (e) => {
-    // Prevenimos que el navegador muestre su propio banner automático
-    e.preventDefault();
-    // Guardamos el evento para dispararlo con nuestro botón
-    deferredPrompt = e;
-    // Mostramos nuestro botón
-    installBtn.classList.remove('hidden');
-  });
+    button.addEventListener("click", async () => {
+      if (!installPrompt) return;
 
-  // Al tocar el botón en Android/PC
-  installBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    
-    // Mostramos el diálogo nativo del navegador
-    deferredPrompt.prompt();
-    
-    // Esperamos la respuesta del usuario
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      console.log('Usuario aceptó instalar la PWA');
-    } else {
-      console.log('Usuario rechazó instalar la PWA');
+      installPrompt.prompt();
+
+      try {
+        await installPrompt.userChoice;
+      } catch (error) {
+        console.warn("No se pudo completar la instalación:", error);
+      }
+
+      installPrompt = null;
+      button.style.display = "none";
+    });
+
+    document.body.appendChild(button);
+  };
+
+  const start = () => {
+    createInstallButton();
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+
+      const button = document.getElementById("installAppButton");
+      if (button) button.style.display = "block";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+
+      const button = document.getElementById("installAppButton");
+      if (button) button.style.display = "none";
+    });
+
+    // Registrar el Service Worker si está disponible.
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js")
+        .catch((error) => {
+          console.warn("No se pudo registrar el Service Worker:", error);
+        });
     }
-    // Limpiamos el evento
-    deferredPrompt = null;
-  });
+  };
 
-  // Si el usuario instala la app (por este botón o por el menú), ocultamos el botón
-  window.addEventListener('appinstalled', () => {
-    installBtn.classList.add('hidden');
-    deferredPrompt = null;
-  });
-});
-
-/* ============================================================
-   TUTORIAL PARA iPHONE (Muestra un cartel por 6.5 segundos)
-   ============================================================ */
-function mostrarTutorialIOS() {
-  // Evitar múltiples carteles si toca varias veces rápido
-  if (document.getElementById('iosTutorial')) return;
-
-  const tutorial = document.createElement('div');
-  tutorial.id = 'iosTutorial';
-  tutorial.className = 'ios-tooltip';
-  tutorial.innerHTML = `
-    <i class="fa-brands fa-apple"></i>
-    <p>Para instalar en iPhone:</p>
-    <ol>
-      <li>Toca el botón <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i></li>
-      <li>Desliza y selecciona <strong>Agregar a Inicio</strong> <i class="fa-solid fa-square-plus"></i></li>
-    </ol>
-  `;
-  
-  document.body.appendChild(tutorial);
-
-  // Animación de entrada
-  setTimeout(() => tutorial.classList.add('show'), 50);
-
-  // Ocultar y eliminar después de 6.5 segundos
-  setTimeout(() => {
-    tutorial.classList.remove('show');
-    setTimeout(() => tutorial.remove(), 300); // Espera a que termine la transición
-  }, 6500);
-}
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
