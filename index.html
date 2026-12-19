@@ -22,6 +22,36 @@
 
 <body>
 
+<!-- ACTIVACIÓN TEMPRANA DEL TEMA -->
+<script>
+(function () {
+  const now = new Date();
+  const month = now.getMonth();
+  const day = now.getDate();
+
+  const isChristmasSeason =
+    month === 10 ||
+    month === 11 ||
+    (month === 0 && day <= 6);
+
+  document.body.classList.toggle(
+    "theme-christmas",
+    isChristmasSeason
+  );
+
+  const themeColor = document.querySelector(
+    'meta[name="theme-color"]'
+  );
+
+  if (themeColor) {
+    themeColor.setAttribute(
+      "content",
+      isChristmasSeason ? "#0a2e1d" : "#000000"
+    );
+  }
+})();
+</script>
+
 <!-- HEADER -->
 <header class="app-header">
   <div class="header-inner">
