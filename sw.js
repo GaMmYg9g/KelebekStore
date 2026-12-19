@@ -1,9 +1,10 @@
+
 /* =========================================
    KELEBEK STORE — SERVICE WORKER
    ACTUALIZACIÓN AUTOMÁTICA
-========================================= */
+   ========================================= */
 
-const CACHE_NAME = "kelebek-store-cache";
+const CACHE_NAME = "kelebek-store-cache-v2";
 const CACHE_PREFIX = "kelebek-store-";
 
 /* Archivos principales de la tienda */
@@ -11,17 +12,25 @@ const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
+
   "./css/styles.css",
+  "./css/components.css",
+  "./css/navidad.css",
+
   "./js/config.js",
   "./js/store.js",
-  "./js/install.js"
+  "./js/domicilio.js",
+  "./js/navidad.js",
+  "./js/install.js",
+
+  "./icons/logo.png"
 ];
 
 /* =========================================
    INSTALACIÓN
-========================================= */
+   ========================================= */
 
-self.addEventListener("install", (event) => {
+self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(APP_FILES))
@@ -31,9 +40,9 @@ self.addEventListener("install", (event) => {
 
 /* =========================================
    ACTIVACIÓN
-========================================= */
+   ========================================= */
 
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys =>
@@ -52,16 +61,16 @@ self.addEventListener("activate", (event) => {
 
 /* =========================================
    ACTUALIZACIÓN AUTOMÁTICA
-========================================= */
+   ========================================= */
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener("fetch", event => {
   const request = event.request;
 
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
-  // No intervenir en servicios externos ni Supabase.
+  // No intervenir en Supabase ni servicios externos.
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
