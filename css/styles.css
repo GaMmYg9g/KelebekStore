@@ -916,3 +916,39 @@ main{
 .fab-stack.cart-open {
   display: none !important;
 }
+
+
+/* ================= PRECIOS CUP Y USD ================= */
+
+/* Cada moneda en una línea independiente */
+.product-price{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+}
+
+.product-price .product-price-values{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+  width:100%;
+}
+
+.product-price .price-cup,
+.product-price .price-usd{
+  display:block;
+  width:100%;
+  line-height:1.35;
+}
+
+.product-price .price-cup{
+  color:var(--gold);
+}
+
+.product-price .price-usd{
+  color:#ffffff;
+  font-size:.82rem;
+  font-weight:700;
+}
