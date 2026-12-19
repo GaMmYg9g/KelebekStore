@@ -1,6 +1,7 @@
 
 /* ============================================================
    KELEBEKSTORE - TIENDA PÚBLICA
+   PRECIOS CUP/USD Y SELECCIÓN DE MONEDA
    ============================================================ */
 
 (() => {
@@ -26,6 +27,15 @@
 
   let selectedCategory = "all";
   let searchTerm = "";
+
+  // Producto que está esperando la selección de moneda.
+  let pendingProduct = null;
+
+  // Compatibilidad con carritos anteriores.
+  cart = cart.map(item => ({
+    ...item,
+    currency: item.currency === "usd" ? "usd" : "cup"
+  }));
 
   /* ============================================================
      IMÁGENES
@@ -88,49 +98,229 @@
     };
   }
 
+  // Los precios se muestran uno debajo del otro.
   function priceText(product) {
     const prices = productPrice(product);
-    const parts = [];
 
-    if (prices.cup !== null) {
-      parts.push(`${money(prices.cup)} CUP`);
-    }
+    return `
+      <span class="price-cup">
+        ${prices.cup !== null
+          ? `${money(prices.cup)} CUP`
+          : ""}
+      </span>
 
-    if (prices.usd !== null) {
-      parts.push(`${money(prices.usd)} USD`);
-    }
-
-    return parts.join(" · ");
+      ${prices.usd !== null
+        ? `<span class="price-usd">${money(prices.usd)} USD</span>`
+        : ""}
+    `;
   }
 
-  function addToCart(id) {
+  /* ============================================================
+     SELECCIÓN DE MONEDA
+     ============================================================ */
+
+  function crearSelectorMoneda() {
+    if ($("currencyModal")) return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "currencyModal";
+
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:12000;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(0,0,0,.78);
+    `;
+
+    modal.innerHTML = `
+      <div style="
+        width:100%;
+        max-width:360px;
+        padding:24px;
+        border:2px solid #d4af37;
+        border-radius:16px;
+        background:#fff;
+        color:#111;
+        box-sizing:border-box;
+        text-align:center;
+      ">
+
+        <h2 style="margin:0 0 10px">
+          ¿En qué moneda pagarás?
+        </h2>
+
+        <p id="currencyProductName"
+           style="margin:0 0 20px;color:#555">
+        </p>
+
+        <div id="currencyPriceInfo"
+             style="margin-bottom:20px">
+        </div>
+
+        <div style="
+          display:flex;
+          flex-direction:column;
+          gap:12px;
+        ">
+
+          <button
+            type="button"
+            id="payCupBtn"
+            class="btn-primary">
+            Pagar en CUP
+          </button>
+
+          <button
+            type="button"
+            id="payUsdBtn"
+            class="btn-primary">
+            Pagar en USD
+          </button>
+
+          <button
+            type="button"
+            id="cancelCurrencyBtn"
+            class="btn-secondary">
+            Cancelar
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    $("payCupBtn").addEventListener("click", () => {
+      confirmarMoneda("cup");
+    });
+
+    $("payUsdBtn").addEventListener("click", () => {
+      confirmarMoneda("usd");
+    });
+
+    $("cancelCurrencyBtn").addEventListener(
+      "click",
+      cerrarSelectorMoneda
+    );
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) {
+        cerrarSelectorMoneda();
+      }
+    });
+  }
+
+  function abrirSelectorMoneda(id) {
     const product = products.find(p => p.id === id);
 
     if (!product || product.is_available === false) return;
 
-    const existing = cart.find(item => item.id === id);
+    const prices = productPrice(product);
+
+    if (prices.cup === null && prices.usd === null) {
+      alert("Este producto no tiene un precio disponible.");
+      return;
+    }
+
+    pendingProduct = product;
+
+    $("currencyProductName").textContent = product.name;
+
+    $("currencyPriceInfo").innerHTML = `
+      ${prices.cup !== null
+        ? `<div style="margin:6px 0">
+             <strong>${money(prices.cup)} CUP</strong>
+           </div>`
+        : ""}
+
+      ${prices.usd !== null
+        ? `<div style="margin:6px 0">
+             <strong>${money(prices.usd)} USD</strong>
+           </div>`
+        : ""}
+    `;
+
+    $("payCupBtn").style.display =
+      prices.cup !== null ? "block" : "none";
+
+    $("payUsdBtn").style.display =
+      prices.usd !== null ? "block" : "none";
+
+    $("currencyModal").style.display = "flex";
+  }
+
+  function cerrarSelectorMoneda() {
+    $("currencyModal").style.display = "none";
+    pendingProduct = null;
+  }
+
+  function confirmarMoneda(currency) {
+    if (!pendingProduct) return;
+
+    const product = pendingProduct;
+    const prices = productPrice(product);
+
+    if (
+      currency === "cup" && prices.cup === null ||
+      currency === "usd" && prices.usd === null
+    ) {
+      alert("La moneda seleccionada no tiene precio disponible.");
+      return;
+    }
+
+    addToCart(product.id, currency);
+    cerrarSelectorMoneda();
+  }
+
+  /* ============================================================
+     AÑADIR PRODUCTOS AL CARRITO
+     ============================================================ */
+
+  function addToCart(id, currency) {
+    const product = products.find(p => p.id === id);
+
+    if (!product || product.is_available === false) return;
+
+    // La misma referencia puede tener una línea CUP y otra USD.
+    const existing = cart.find(item =>
+      item.id === id &&
+      item.currency === currency
+    );
 
     if (existing) {
       existing.quantity += 1;
     } else {
       cart.push({
         id,
-        quantity: 1
+        quantity: 1,
+        currency
       });
     }
 
     saveCart();
+
+    // Abrimos el carrito para que el cliente vea el producto añadido.
+    openCart();
   }
 
-  function changeQuantity(id, amount) {
-    const item = cart.find(entry => entry.id === id);
+  function changeQuantity(id, currency, amount) {
+    const item = cart.find(entry =>
+      entry.id === id &&
+      entry.currency === currency
+    );
 
     if (!item) return;
 
     item.quantity += amount;
 
     if (item.quantity <= 0) {
-      cart = cart.filter(entry => entry.id !== id);
+      cart = cart.filter(entry => entry !== item);
     }
 
     if (!cart.length && window.DomicilioAPI) {
@@ -185,7 +375,11 @@
               ? `<del>${money(product.price)} CUP</del>`
               : ""}
 
-            <strong>
+            ${offer && product.price_usd != null
+              ? `<del>${money(product.price_usd)} USD</del>`
+              : ""}
+
+            <strong class="product-price-values">
               ${priceText(product) || "Consultar precio"}
             </strong>
 
@@ -346,9 +540,6 @@
     let totalCup = 0;
     let totalUsd = 0;
 
-    let hasCup = false;
-    let hasUsd = false;
-
     body.innerHTML = cart.map(item => {
 
       const product = products.find(
@@ -358,15 +549,17 @@
       if (!product) return "";
 
       const prices = productPrice(product);
+      const currency = item.currency === "usd" ? "usd" : "cup";
+      const unitPrice = prices[currency];
 
-      if (prices.cup !== null) {
-        totalCup += prices.cup * item.quantity;
-        hasCup = true;
-      }
+      if (unitPrice === null) return "";
 
-      if (prices.usd !== null) {
-        totalUsd += prices.usd * item.quantity;
-        hasUsd = true;
+      const subtotal = unitPrice * item.quantity;
+
+      if (currency === "cup") {
+        totalCup += subtotal;
+      } else {
+        totalUsd += subtotal;
       }
 
       return `
@@ -380,12 +573,23 @@
               ${escapeHTML(product.name)}
             </strong>
 
-            <span>${priceText(product)}</span>
+            <span>
+              ${money(unitPrice)} ${currency.toUpperCase()}
+            </span>
+
+            <span style="
+              font-size:.85em;
+              font-weight:600;
+              color:${currency === "usd" ? "#247a45" : "#9a7620"};
+            ">
+              Pago en ${currency.toUpperCase()}
+            </span>
 
             <div class="quantity-controls">
 
               <button
                 data-qty="${product.id}"
+                data-currency="${currency}"
                 data-change="-1">
                 −
               </button>
@@ -394,6 +598,7 @@
 
               <button
                 data-qty="${product.id}"
+                data-currency="${currency}"
                 data-change="1">
                 +
               </button>
@@ -401,6 +606,10 @@
             </div>
 
           </div>
+
+          <strong>
+            ${money(subtotal)} ${currency.toUpperCase()}
+          </strong>
 
         </div>
       `;
@@ -415,11 +624,17 @@
     }
 
     if (totalElement) {
-      totalElement.textContent =
-        `${hasCup ? money(totalCup) + " CUP" : ""}` +
-        `${hasCup && hasUsd ? " · " : ""}` +
-        `${hasUsd ? money(totalUsd) + " USD" : ""}` ||
-        "0.00";
+      const totals = [];
+
+      if (totalCup > 0) {
+        totals.push(`${money(totalCup)} CUP`);
+      }
+
+      if (totalUsd > 0) {
+        totals.push(`${money(totalUsd)} USD`);
+      }
+
+      totalElement.textContent = totals.join(" · ") || "0.00";
     }
   }
 
@@ -516,47 +731,38 @@
 
       if (!product) return;
 
+      const currency = item.currency === "usd" ? "usd" : "cup";
+      const prices = productPrice(product);
+      const unitPrice = prices[currency];
+
+      if (unitPrice === null) return;
+
       numero++;
       articulos += item.quantity;
 
-      const prices = productPrice(product);
-
-      const subtotalCup = prices.cup === null
-        ? null
-        : prices.cup * item.quantity;
-
-      const subtotalUsd = prices.usd === null
-        ? null
-        : prices.usd * item.quantity;
+      const subtotal = unitPrice * item.quantity;
+      const moneda = currency.toUpperCase();
 
       lines.push(
         `*${numero}. ${product.name}*`
       );
 
-      if (prices.cup !== null) {
+      lines.push(
+        `    Moneda elegida: ${moneda}`
+      );
 
-        lines.push(
-          `    ${item.quantity} × ${dineroPedido(prices.cup, "CUP")}`
-        );
+      lines.push(
+        `    ${item.quantity} × ${dineroPedido(unitPrice, moneda)}`
+      );
 
-        lines.push(
-          `    Subtotal: ${dineroPedido(subtotalCup, "CUP")}`
-        );
+      lines.push(
+        `    Subtotal: ${dineroPedido(subtotal, moneda)}`
+      );
 
-        totalCup += subtotalCup;
-      }
-
-      if (prices.usd !== null) {
-
-        lines.push(
-          `    ${item.quantity} × ${dineroPedido(prices.usd, "USD")}`
-        );
-
-        lines.push(
-          `    Subtotal: ${dineroPedido(subtotalUsd, "USD")}`
-        );
-
-        totalUsd += subtotalUsd;
+      if (currency === "cup") {
+        totalCup += subtotal;
+      } else {
+        totalUsd += subtotal;
       }
 
       lines.push("");
@@ -569,7 +775,9 @@
 
     if (domicilio.incluir) {
 
-      totalCup += Number(domicilio.precio || 0);
+      const costoDomicilio = Number(domicilio.precio || 0);
+
+      totalCup += costoDomicilio;
 
       lines.push("*ENTREGA A DOMICILIO*");
       lines.push("");
@@ -579,7 +787,7 @@
       lines.push(`Dirección: ${domicilio.direccion}`);
 
       lines.push(
-        `Costo de entrega: ${dineroPedido(domicilio.precio, "CUP")}`
+        `Costo de entrega: ${dineroPedido(costoDomicilio, "CUP")}`
       );
 
       lines.push("");
@@ -599,13 +807,13 @@
 
     if (totalCup > 0) {
       lines.push(
-        `   Total: ${dineroPedido(totalCup, "CUP")}`
+        `   Total CUP: ${dineroPedido(totalCup, "CUP")}`
       );
     }
 
     if (totalUsd > 0) {
       lines.push(
-        `   Total: ${dineroPedido(totalUsd, "USD")}`
+        `   Total USD: ${dineroPedido(totalUsd, "USD")}`
       );
     }
 
@@ -628,11 +836,6 @@
       `https://wa.me/${phone}?text=${encodeURIComponent(
         lines.join("\n")
       )}`;
-
-    /*
-      Guardamos el estado antes de abrir WhatsApp.
-      El carrito NO se vacía todavía.
-    */
 
     sessionStorage.setItem(
       "kelebek_pedido_pendiente",
@@ -669,12 +872,6 @@
       return;
     }
 
-    /*
-      Si domicilio.js está activo:
-      - Si no marcó domicilio, pregunta.
-      - Si marcó domicilio, valida los datos.
-    */
-
     if (
       window.DomicilioAPI &&
       !window.DomicilioAPI.validarCheckout()
@@ -684,12 +881,6 @@
 
     procederConCheckout();
   }
-
-  /*
-    Función utilizada por domicilio.js cuando el cliente:
-    - Elige recoger.
-    - Guarda los datos de domicilio.
-  */
 
   window.KELEBEK_CONTINUAR_PEDIDO =
     procederConCheckout;
@@ -777,8 +968,6 @@
 
     document.body.appendChild(modal);
 
-    /* EL CLIENTE CONFIRMA QUE SÍ ENVIÓ */
-
     $("pedidoEnviadoSi").addEventListener("click", () => {
 
       cart = [];
@@ -803,14 +992,7 @@
 
     });
 
-    /* EL CLIENTE NO PUDO ENVIAR */
-
     $("pedidoEnviadoNo").addEventListener("click", () => {
-
-      /*
-        No borramos productos ni cantidades.
-        Tampoco borramos los datos de domicilio.
-      */
 
       sessionStorage.removeItem(
         "kelebek_pedido_pendiente"
@@ -1022,6 +1204,8 @@
 
   function setupEvents() {
 
+    crearSelectorMoneda();
+
     $("categoriesNav")?.addEventListener(
       "click",
       event => {
@@ -1082,7 +1266,7 @@
         );
 
         if (add) {
-          addToCart(add.dataset.add);
+          abrirSelectorMoneda(add.dataset.add);
         }
 
         const quantity = event.target.closest(
@@ -1093,6 +1277,7 @@
 
           changeQuantity(
             quantity.dataset.qty,
+            quantity.dataset.currency,
             Number(quantity.dataset.change)
           );
 
