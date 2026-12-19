@@ -23,22 +23,35 @@
   const state = window.DomicilioState;
   const config = window.DOMICILIO_CONFIG;
 
-  let seguroModal;
-  let datosModal;
-  let checkbox;
+  let seguroModal = null;
+  let datosModal = null;
+  let checkbox = null;
+
+  /* ============================================================
+     CREAR INTERFAZ
+     ============================================================ */
 
   function crearInterfaz() {
     const footer = document.querySelector(".cart-footer");
-    if (!footer) return;
 
-    // Casilla de entrega a domicilio
+    if (!footer) {
+      console.error("Kelebek: no se encontró el carrito.");
+      return;
+    }
+
+    // Evitar crear elementos duplicados.
+    if (document.getElementById("domicilioOption")) return;
+
+    // Casilla de entrega a domicilio.
     const domicilioBox = document.createElement("div");
+
     domicilioBox.id = "domicilioOption";
     domicilioBox.className = "domicilio-option";
 
     domicilioBox.innerHTML = `
       <label class="domicilio-check-label">
         <input type="checkbox" id="domicilioCheckbox">
+
         <span>
           <strong>Solicitar entrega a domicilio</strong>
           <small>${config.mensaje}</small>
@@ -50,14 +63,16 @@
 
     checkbox = document.getElementById("domicilioCheckbox");
 
-    // Modal de segunda oportunidad
-    const seguro = document.createElement("div");
-    seguro.id = "domicilioSeguroModal";
-    seguro.className = "domicilio-modal";
-    seguro.style.display = "none";
+    // Modal de segunda oportunidad.
+    seguroModal = document.createElement("div");
 
-    seguro.innerHTML = `
+    seguroModal.id = "domicilioSeguroModal";
+    seguroModal.className = "domicilio-modal";
+    seguroModal.style.display = "none";
+
+    seguroModal.innerHTML = `
       <div class="domicilio-modal-box">
+
         <h2>
           <i class="fa-solid fa-motorcycle"></i>
           ¿Olvidaste el domicilio?
@@ -70,27 +85,37 @@
         </p>
 
         <div class="domicilio-actions">
-          <button type="button" class="btn-secondary" id="seguroNo">
+
+          <button
+            type="button"
+            class="btn-secondary"
+            id="seguroNo">
             No, recogeré
           </button>
 
-          <button type="button" class="btn-primary" id="seguroSi">
+          <button
+            type="button"
+            class="btn-primary"
+            id="seguroSi">
             Sí, agregar
           </button>
+
         </div>
       </div>
     `;
 
-    document.body.appendChild(seguro);
+    document.body.appendChild(seguroModal);
 
-    // Modal de datos de entrega
-    const datos = document.createElement("div");
-    datos.id = "datosDomicilioModal";
-    datos.className = "domicilio-modal";
-    datos.style.display = "none";
+    // Modal de datos de entrega.
+    datosModal = document.createElement("div");
 
-    datos.innerHTML = `
+    datosModal.id = "datosDomicilioModal";
+    datosModal.className = "domicilio-modal";
+    datosModal.style.display = "none";
+
+    datosModal.innerHTML = `
       <div class="domicilio-modal-box">
+
         <h2>
           <i class="fa-solid fa-motorcycle"></i>
           Datos de entrega
@@ -101,59 +126,88 @@
         </p>
 
         <form id="formDomicilio">
+
           <div class="domicilio-form-group">
-            <label for="domNombre">Nombre del comprador</label>
+
+            <label for="domNombre">
+              Nombre del comprador
+            </label>
+
             <input
               type="text"
               id="domNombre"
               required
               autocomplete="name"
               placeholder="Ej: Ana Pérez">
+
           </div>
 
           <div class="domicilio-form-group">
-            <label for="domMovil">Móvil para contactar</label>
+
+            <label for="domMovil">
+              Móvil para contactar
+            </label>
+
             <input
               type="tel"
               id="domMovil"
               required
               autocomplete="tel"
               placeholder="Ej: 55555555">
+
           </div>
 
           <div class="domicilio-form-group">
-            <label for="domDireccion">Dirección exacta</label>
+
+            <label for="domDireccion">
+              Dirección exacta
+            </label>
+
             <textarea
               id="domDireccion"
               required
               autocomplete="street-address"
               placeholder="Calle, número, entre calles y referencias..."></textarea>
+
           </div>
 
           <div class="domicilio-actions">
-            <button type="button" class="btn-secondary" id="datosCancelar">
+
+            <button
+              type="button"
+              class="btn-secondary"
+              id="datosCancelar">
               Cancelar
             </button>
 
-            <button type="submit" class="btn-primary">
+            <button
+              type="submit"
+              class="btn-primary">
               Guardar datos
             </button>
+
           </div>
+
         </form>
       </div>
     `;
 
-    document.body.appendChild(datos);
+    document.body.appendChild(datosModal);
 
-    seguroModal = seguro;
-    datosModal = datos;
-
-    conectarEventos();
     insertarEstilos();
+    conectarEventos();
   }
 
+  /* ============================================================
+     ESTILOS
+     ============================================================ */
+
   function insertarEstilos() {
+    if (document.getElementById("domicilioStyles")) return;
+
     const style = document.createElement("style");
+
+    style.id = "domicilioStyles";
 
     style.textContent = `
       .domicilio-option {
@@ -272,35 +326,88 @@
     document.head.appendChild(style);
   }
 
+  /* ============================================================
+     ABRIR Y CERRAR MODALES
+     ============================================================ */
+
   function abrirSeguro() {
-    if (seguroModal) seguroModal.style.display = "flex";
+    if (seguroModal) {
+      seguroModal.style.display = "flex";
+    }
   }
 
   function cerrarSeguro() {
-    if (seguroModal) seguroModal.style.display = "none";
+    if (seguroModal) {
+      seguroModal.style.display = "none";
+    }
   }
 
   function abrirDatos() {
-    document.getElementById("domNombre").value = state.nombre;
-    document.getElementById("domMovil").value = state.movil;
-    document.getElementById("domDireccion").value = state.direccion;
+    const nombre = document.getElementById("domNombre");
+    const movil = document.getElementById("domMovil");
+    const direccion = document.getElementById("domDireccion");
 
-    if (datosModal) datosModal.style.display = "flex";
+    if (!nombre || !movil || !direccion) return;
+
+    nombre.value = state.nombre;
+    movil.value = state.movil;
+    direccion.value = state.direccion;
+
+    if (datosModal) {
+      datosModal.style.display = "flex";
+    }
   }
 
   function cerrarDatos() {
-    if (datosModal) datosModal.style.display = "none";
+    if (datosModal) {
+      datosModal.style.display = "none";
+    }
   }
+
+  /* ============================================================
+     CANCELAR DATOS
+     ============================================================ */
 
   function cancelarDatos() {
     state.incluir = false;
 
-    if (checkbox) checkbox.checked = false;
+    if (checkbox) {
+      checkbox.checked = false;
+    }
 
     cerrarDatos();
+
+    // Conservamos los datos escritos por si el cliente
+    // decide volver a solicitar la entrega.
   }
 
+  /* ============================================================
+     CONTINUAR PEDIDO
+     ============================================================ */
+
+  function continuarPedido() {
+    if (
+      typeof window.KELEBEK_CONTINUAR_PEDIDO === "function"
+    ) {
+      window.KELEBEK_CONTINUAR_PEDIDO();
+    } else {
+      console.error(
+        "Kelebek: no se encontró la función para continuar el pedido."
+      );
+
+      alert(
+        "No se pudo continuar el pedido. Inténtalo nuevamente."
+      );
+    }
+  }
+
+  /* ============================================================
+     EVENTOS
+     ============================================================ */
+
   function conectarEventos() {
+
+    // Casilla de entrega a domicilio.
     checkbox.addEventListener("change", () => {
       state.incluir = checkbox.checked;
 
@@ -309,59 +416,128 @@
       }
     });
 
-    document.getElementById("seguroSi").addEventListener("click", () => {
-      cerrarSeguro();
+    // Cliente decide agregar domicilio.
+    document
+      .getElementById("seguroSi")
+      .addEventListener("click", () => {
 
-      state.incluir = true;
-      checkbox.checked = true;
+        cerrarSeguro();
 
-      abrirDatos();
-    });
+        state.incluir = true;
+        checkbox.checked = true;
 
-    document.getElementById("seguroNo").addEventListener("click", () => {
-      cerrarSeguro();
+        abrirDatos();
+      });
 
-      state.incluir = false;
-      checkbox.checked = false;
+    // Cliente decide recoger el pedido.
+    document
+      .getElementById("seguroNo")
+      .addEventListener("click", () => {
 
-      // El módulo de tienda continuará el pedido sin domicilio.
-      if (typeof window.KELEBEK_CONTINUAR_PEDIDO === "function") {
-        window.KELEBEK_CONTINUAR_PEDIDO();
+        cerrarSeguro();
+
+        state.incluir = false;
+        checkbox.checked = false;
+
+        continuarPedido();
+      });
+
+    // Cancelar formulario de domicilio.
+    document
+      .getElementById("datosCancelar")
+      .addEventListener("click", cancelarDatos);
+
+    // Guardar datos de entrega.
+    document
+      .getElementById("formDomicilio")
+      .addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const nombre = document
+          .getElementById("domNombre")
+          .value
+          .trim();
+
+        const movil = document
+          .getElementById("domMovil")
+          .value
+          .trim();
+
+        const direccion = document
+          .getElementById("domDireccion")
+          .value
+          .trim();
+
+        if (!nombre || !movil || !direccion) {
+          alert("Por favor, completa todos los campos.");
+          return;
+        }
+
+        // Guardar los datos.
+        state.nombre = nombre;
+        state.movil = movil;
+        state.direccion = direccion;
+        state.incluir = true;
+
+        checkbox.checked = true;
+
+        cerrarDatos();
+
+        // IMPORTANTE:
+        // Después de guardar los datos, continúa el pedido
+        // y permite que store.js prepare el mensaje de WhatsApp.
+        continuarPedido();
+      });
+
+    // Cerrar modales al tocar fuera de su contenido.
+    seguroModal.addEventListener("click", event => {
+      if (event.target === seguroModal) {
+        cerrarSeguro();
       }
     });
 
-    document.getElementById("datosCancelar").addEventListener("click", cancelarDatos);
-
-    document.getElementById("formDomicilio").addEventListener("submit", event => {
-      event.preventDefault();
-
-      state.nombre = document.getElementById("domNombre").value.trim();
-      state.movil = document.getElementById("domMovil").value.trim();
-      state.direccion = document.getElementById("domDireccion").value.trim();
-
-      if (!state.nombre || !state.movil || !state.direccion) {
-        alert("Por favor, completa todos los campos.");
-        return;
+    datosModal.addEventListener("click", event => {
+      if (event.target === datosModal) {
+        cancelarDatos();
       }
+    });
 
-      state.incluir = true;
-      checkbox.checked = true;
+    // Cerrar con Escape.
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (datosModal.style.display === "flex") {
+          cancelarDatos();
+        }
 
-      cerrarDatos();
+        if (seguroModal.style.display === "flex") {
+          cerrarSeguro();
+        }
+      }
     });
   }
 
-  // API que utilizará store.js
+  /* ============================================================
+     API PARA STORE.JS
+     ============================================================ */
+
   window.DomicilioAPI = {
+
     validarCheckout() {
-      if (!config.activo) return true;
+      if (!config.activo) {
+        return true;
+      }
 
       if (!state.incluir) {
         abrirSeguro();
         return false;
       }
 
-      if (!state.nombre || !state.movil || !state.direccion) {
+      if (
+        !state.nombre ||
+        !state.movil ||
+        !state.direccion
+      ) {
         abrirDatos();
         return false;
       }
@@ -386,10 +562,23 @@
       state.movil = "";
       state.direccion = "";
 
-      if (checkbox) checkbox.checked = false;
+      if (checkbox) {
+        checkbox.checked = false;
+      }
+
+      cerrarDatos();
+      cerrarSeguro();
     }
+
   };
 
-  document.addEventListener("DOMContentLoaded", crearInterfaz);
+  /* ============================================================
+     INICIAR
+     ============================================================ */
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    crearInterfaz
+  );
 
 })();
