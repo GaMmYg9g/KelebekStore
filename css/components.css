@@ -1,3 +1,4 @@
+
 /* ============ PRODUCT CARD ============ */
 .product-grid{
   display:grid;
@@ -516,7 +517,24 @@
   border-radius:6px;
   background:var(--white);
   border:1px solid var(--gray-300);
+  color:#5b4510;
   font-weight:800;
+  font-size:.9rem;
+}
+
+.quantity-controls span{
+  min-width:22px;
+  display:inline-block;
+  text-align:center;
+  color:#5b4510 !important;
+  font-weight:800;
+  font-size:.9rem;
+}
+
+.quantity-controls button:active{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#111111;
 }
 
 .empty-cart{
