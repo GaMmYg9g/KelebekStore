@@ -1,3 +1,4 @@
+
 /* =====================================================
    KELEBEK STORE — DISEÑO ORIGINAL
    Negro · Dorado · Blanco
@@ -332,7 +333,7 @@ main{
   transform:scale(.985);
 }
 
-/* FOTO: OCUPA MÁS ESPACIO */
+/* FOTO */
 
 .product-image-wrap{
   position:relative;
@@ -912,85 +913,50 @@ main{
   }
 }
 
-/* Ocultar información flotante mientras el carrito está abierto */
-.fab-stack.cart-open {
-  display: none !important;
+/* ================= VISIBILIDAD DEL CARRITO ================= */
+
+.fab-stack.cart-open{
+  display:none !important;
 }
-
-
-/* ================= PRECIOS CUP Y USD ================= */
-
-/* Cada moneda en una línea independiente */
-.product-price{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:3px;
-}
-
-.product-price .product-price-values{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:3px;
-  width:100%;
-}
-
-.product-price .price-cup,
-.product-price .price-usd{
-  display:block;
-  width:100%;
-  line-height:1.35;
-}
-
-.product-price .price-cup{
-  color:var(--gold);
-}
-
-.product-price .price-usd{
-  color:#ffffff;
-  font-size:.82rem;
-  font-weight:700;
-}
-
 
 /* =====================================================
-   KELEBEK — PRECIOS CUP Y USD EN LÍNEAS SEPARADAS
+   PRECIOS CUP Y USD
+   Cada moneda en una línea independiente
    ===================================================== */
 
-.product-card .product-price {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: flex-start !important;
-  gap: 3px !important;
-  width: 100% !important;
+.product-card .product-price{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:flex-start !important;
+  gap:3px !important;
+  width:100% !important;
 }
 
-.product-card .product-price-values {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: flex-start !important;
-  gap: 3px !important;
-  width: 100% !important;
+.product-card .product-price-values{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:flex-start !important;
+  gap:3px !important;
+  width:100% !important;
 }
 
 .product-card .product-price-values .price-cup,
-.product-card .product-price-values .price-usd {
-  display: block !important;
-  width: 100% !important;
-  white-space: normal !important;
-  line-height: 1.4 !important;
+.product-card .product-price-values .price-usd{
+  display:block !important;
+  width:100% !important;
+  white-space:normal !important;
+  line-height:1.4 !important;
 }
 
-.product-card .product-price-values .price-cup {
-  color: #d4af37 !important;
+.product-card .product-price-values .price-cup{
+  color:#d4af37 !important;
 }
 
-.product-card .product-price-values .price-usd {
-  color: #ffffff !important;
-  font-size: .82rem !important;
-  font-weight: 700 !important;
-  margin-top: 0 !important;
+.product-card .product-price-values .price-usd{
+  color:#8a6b12 !important;
+  font-size:.82rem !important;
+  font-weight:700 !important;
+  margin-top:0 !important;
 }
