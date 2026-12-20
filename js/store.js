@@ -118,7 +118,7 @@
             display:block !important;
             width:100%;
             margin-top:3px;
-            color:#ffffff;
+            color:#8a6b12;
             font-size:.82rem;
             font-weight:700;
             line-height:1.4;
