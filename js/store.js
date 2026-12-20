@@ -2,6 +2,7 @@
 /* ============================================================
    KELEBEKSTORE - TIENDA PÚBLICA
    PRECIOS CUP/USD Y SELECCIÓN DE MONEDA
+   DIÁLOGOS PERSONALIZADOS KELEBEK
    ============================================================ */
 
 (() => {
@@ -34,6 +35,182 @@
     ...item,
     currency: item.currency === "usd" ? "usd" : "cup"
   }));
+
+  /* ============================================================
+     DIÁLOGOS PERSONALIZADOS KELEBEK
+     ============================================================ */
+
+  function crearDialogoKelebek() {
+    if ($("kelebekDialog")) return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "kelebekDialog";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "kelebekDialogTitle");
+    modal.setAttribute("aria-describedby", "kelebekDialogMessage");
+
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:15000;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(0,0,0,.82);
+      backdrop-filter:blur(5px);
+      box-sizing:border-box;
+    `;
+
+    modal.innerHTML = `
+      <div style="
+        width:100%;
+        max-width:370px;
+        padding:25px 22px;
+        border:1.5px solid #d4af37;
+        border-radius:18px;
+        background:#111;
+        color:#fff;
+        box-shadow:0 15px 45px rgba(0,0,0,.55);
+        box-sizing:border-box;
+        text-align:center;
+      ">
+
+        <div style="
+          color:#d4af37;
+          font-size:30px;
+          margin-bottom:12px;
+        ">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+
+        <h2
+          id="kelebekDialogTitle"
+          style="
+            margin:0 0 12px;
+            color:#d4af37;
+            font-size:1.25rem;
+          ">
+        </h2>
+
+        <p
+          id="kelebekDialogMessage"
+          style="
+            margin:0;
+            color:#eee;
+            line-height:1.55;
+            font-size:.96rem;
+            white-space:pre-line;
+          ">
+        </p>
+
+        <div
+          id="kelebekDialogButtons"
+          style="
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            margin-top:23px;
+          ">
+        </div>
+
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) {
+        cerrarDialogoKelebek();
+      }
+    });
+  }
+
+  function cerrarDialogoKelebek() {
+    const modal = $("kelebekDialog");
+
+    if (modal) {
+      modal.style.display = "none";
+    }
+  }
+
+  function mostrarDialogoKelebek(
+    titulo,
+    mensaje,
+    botones = [
+      {
+        texto: "Entendido",
+        tipo: "primary"
+      }
+    ]
+  ) {
+    crearDialogoKelebek();
+
+    $("kelebekDialogTitle").textContent = titulo;
+    $("kelebekDialogMessage").textContent = mensaje;
+
+    const container = $("kelebekDialogButtons");
+
+    container.innerHTML = botones.map((boton, index) => {
+
+      const esSecundario = boton.tipo === "secondary";
+
+      return `
+        <button
+          type="button"
+          data-dialog-action="${index}"
+          style="
+            width:100%;
+            min-height:44px;
+            padding:11px 16px;
+            border-radius:10px;
+            border:1px solid #d4af37;
+            background:${esSecundario ? "#222" : "#d4af37"};
+            color:${esSecundario ? "#d4af37" : "#111"};
+            font-size:.95rem;
+            font-weight:700;
+            cursor:pointer;
+          ">
+          ${escapeHTML(boton.texto)}
+        </button>
+      `;
+
+    }).join("");
+
+    container.querySelectorAll("[data-dialog-action]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          const index = Number(button.dataset.dialogAction);
+          const accion = botones[index];
+
+          cerrarDialogoKelebek();
+
+          if (typeof accion.accion === "function") {
+            accion.accion();
+          }
+
+        });
+
+      });
+
+    $("kelebekDialog").style.display = "flex";
+  }
+
+  // Cerrar diálogo con Escape.
+  document.addEventListener("keydown", event => {
+
+    if (
+      event.key === "Escape" &&
+      $("kelebekDialog")?.style.display === "flex"
+    ) {
+      cerrarDialogoKelebek();
+    }
+
+  });
 
   /* ============================================================
      IMÁGENES
@@ -259,8 +436,15 @@
 
     const prices = productPrice(product);
 
-    if (prices.cup === null && prices.usd === null) {
-      alert("Este producto no tiene un precio disponible.");
+    if (
+      (prices.cup === null || !Number.isFinite(prices.cup)) &&
+      (prices.usd === null || !Number.isFinite(prices.usd))
+    ) {
+      mostrarDialogoKelebek(
+        "Precio no disponible",
+        "Este producto no tiene un precio disponible."
+      );
+
       return;
     }
 
@@ -269,13 +453,13 @@
     $("currencyProductName").textContent = product.name;
 
     $("currencyPriceInfo").innerHTML = `
-      ${prices.cup !== null
+      ${prices.cup !== null && Number.isFinite(prices.cup)
         ? `<div style="margin:6px 0">
              <strong>${money(prices.cup)} CUP</strong>
            </div>`
         : ""}
 
-      ${prices.usd !== null
+      ${prices.usd !== null && Number.isFinite(prices.usd)
         ? `<div style="margin:6px 0">
              <strong>${money(prices.usd)} USD</strong>
            </div>`
@@ -283,10 +467,14 @@
     `;
 
     $("payCupBtn").style.display =
-      prices.cup !== null ? "block" : "none";
+      prices.cup !== null && Number.isFinite(prices.cup)
+        ? "block"
+        : "none";
 
     $("payUsdBtn").style.display =
-      prices.usd !== null ? "block" : "none";
+      prices.usd !== null && Number.isFinite(prices.usd)
+        ? "block"
+        : "none";
 
     $("currencyModal").style.display = "flex";
   }
@@ -303,10 +491,16 @@
     const prices = productPrice(product);
 
     if (
-      (currency === "cup" && prices.cup === null) ||
-      (currency === "usd" && prices.usd === null)
+      (currency === "cup" &&
+        (prices.cup === null || !Number.isFinite(prices.cup))) ||
+      (currency === "usd" &&
+        (prices.usd === null || !Number.isFinite(prices.usd)))
     ) {
-      alert("La moneda seleccionada no tiene precio disponible.");
+      mostrarDialogoKelebek(
+        "Moneda no disponible",
+        "La moneda seleccionada no tiene un precio disponible."
+      );
+
       return;
     }
 
@@ -601,7 +795,9 @@
       const currency = item.currency === "usd" ? "usd" : "cup";
       const unitPrice = prices[currency];
 
-      if (unitPrice === null) return "";
+      if (unitPrice === null || !Number.isFinite(unitPrice)) {
+        return "";
+      }
 
       const subtotal = unitPrice * item.quantity;
 
@@ -735,7 +931,11 @@
 
   function procederConCheckout() {
     if (!cart.length) {
-      alert("Tu carrito está vacío.");
+      mostrarDialogoKelebek(
+        "Carrito vacío",
+        "Añade algún producto antes de continuar con tu pedido."
+      );
+
       return;
     }
 
@@ -784,7 +984,9 @@
       const prices = productPrice(product);
       const unitPrice = prices[currency];
 
-      if (unitPrice === null) return;
+      if (unitPrice === null || !Number.isFinite(unitPrice)) {
+        return;
+      }
 
       numero++;
       articulos += item.quantity;
@@ -903,8 +1105,9 @@
         "kelebek_pedido_pendiente"
       );
 
-      alert(
-        "No se pudo abrir WhatsApp. Comprueba los permisos del navegador e inténtalo nuevamente. Tu carrito se ha conservado."
+      mostrarDialogoKelebek(
+        "No se pudo abrir WhatsApp",
+        "Comprueba los permisos del navegador e inténtalo nuevamente. Tu carrito se ha conservado."
       );
     }
   }
@@ -915,7 +1118,11 @@
 
   function checkout() {
     if (!cart.length) {
-      alert("Tu carrito está vacío.");
+      mostrarDialogoKelebek(
+        "Carrito vacío",
+        "Añade algún producto antes de continuar con tu pedido."
+      );
+
       return;
     }
 
@@ -1242,6 +1449,7 @@
      ============================================================ */
 
   function setupEvents() {
+    crearDialogoKelebek();
     crearSelectorMoneda();
 
     $("categoriesNav")?.addEventListener(
@@ -1361,17 +1569,40 @@
       "click",
       () => {
 
-        if (confirm("¿Vaciar todo el carrito?")) {
+        if (!cart.length) {
+          mostrarDialogoKelebek(
+            "Carrito vacío",
+            "No hay productos que eliminar."
+          );
 
-          cart = [];
-
-          saveCart();
-
-          if (window.DomicilioAPI) {
-            window.DomicilioAPI.limpiar();
-          }
-
+          return;
         }
+
+        mostrarDialogoKelebek(
+          "¿Vaciar el carrito?",
+          "Se eliminarán todos los productos y los datos de entrega guardados.",
+          [
+            {
+              texto: "Cancelar",
+              tipo: "secondary"
+            },
+            {
+              texto: "Sí, vaciar carrito",
+              tipo: "primary",
+              accion: () => {
+
+                cart = [];
+
+                saveCart();
+
+                if (window.DomicilioAPI) {
+                  window.DomicilioAPI.limpiar();
+                }
+
+              }
+            }
+          ]
+        );
 
       }
     );
