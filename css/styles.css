@@ -952,3 +952,45 @@ main{
   font-size:.82rem;
   font-weight:700;
 }
+
+
+/* =====================================================
+   KELEBEK — PRECIOS CUP Y USD EN LÍNEAS SEPARADAS
+   ===================================================== */
+
+.product-card .product-price {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  width: 100% !important;
+}
+
+.product-card .product-price-values {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+  width: 100% !important;
+}
+
+.product-card .product-price-values .price-cup,
+.product-card .product-price-values .price-usd {
+  display: block !important;
+  width: 100% !important;
+  white-space: normal !important;
+  line-height: 1.4 !important;
+}
+
+.product-card .product-price-values .price-cup {
+  color: #d4af37 !important;
+}
+
+.product-card .product-price-values .price-usd {
+  color: #ffffff !important;
+  font-size: .82rem !important;
+  font-weight: 700 !important;
+  margin-top: 0 !important;
+}
