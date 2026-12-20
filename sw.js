@@ -4,7 +4,7 @@
    ACTUALIZACIÓN AUTOMÁTICA
    ========================================= */
 
-const CACHE_NAME = "kelebek-store-cache-v3";
+const CACHE_NAME = "kelebek-store-cache-v4";
 const CACHE_PREFIX = "kelebek-store-";
 
 /* Archivos principales de la tienda */
