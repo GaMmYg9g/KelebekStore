@@ -1,6 +1,7 @@
 
 /* ============================================================
    KELEBEKSTORE - SISTEMA DE ENTREGA A DOMICILIO
+   DIÁLOGOS PERSONALIZADOS KELEBEK
    ============================================================ */
 
 (() => {
@@ -25,7 +26,143 @@
 
   let seguroModal = null;
   let datosModal = null;
+  let avisoModal = null;
   let checkbox = null;
+
+  /* ============================================================
+     DIÁLOGO PERSONALIZADO KELEBEK
+     ============================================================ */
+
+  function crearAvisoDomicilio() {
+    if (document.getElementById("domicilioAvisoModal")) {
+      avisoModal = document.getElementById("domicilioAvisoModal");
+      return;
+    }
+
+    avisoModal = document.createElement("div");
+
+    avisoModal.id = "domicilioAvisoModal";
+
+    avisoModal.setAttribute("role", "dialog");
+    avisoModal.setAttribute("aria-modal", "true");
+    avisoModal.setAttribute(
+      "aria-labelledby",
+      "domicilioAvisoTitulo"
+    );
+
+    avisoModal.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:16000;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(0,0,0,.82);
+      backdrop-filter:blur(5px);
+      box-sizing:border-box;
+    `;
+
+    avisoModal.innerHTML = `
+      <div style="
+        width:100%;
+        max-width:370px;
+        padding:25px 22px;
+        border:1.5px solid #d4af37;
+        border-radius:18px;
+        background:#111;
+        color:#fff;
+        box-shadow:0 15px 45px rgba(0,0,0,.55);
+        box-sizing:border-box;
+        text-align:center;
+      ">
+
+        <div style="
+          color:#d4af37;
+          font-size:30px;
+          margin-bottom:12px;
+        ">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+
+        <h2
+          id="domicilioAvisoTitulo"
+          style="
+            margin:0 0 12px;
+            color:#d4af37;
+            font-size:1.25rem;
+          ">
+        </h2>
+
+        <p
+          id="domicilioAvisoMensaje"
+          style="
+            margin:0;
+            color:#eee;
+            line-height:1.55;
+            font-size:.96rem;
+            white-space:pre-line;
+          ">
+        </p>
+
+        <button
+          type="button"
+          id="domicilioAvisoAceptar"
+          style="
+            width:100%;
+            min-height:44px;
+            margin-top:23px;
+            padding:11px 16px;
+            border:1px solid #d4af37;
+            border-radius:10px;
+            background:#d4af37;
+            color:#111;
+            font-size:.95rem;
+            font-weight:700;
+            cursor:pointer;
+          ">
+          Entendido
+        </button>
+
+      </div>
+    `;
+
+    document.body.appendChild(avisoModal);
+
+    document
+      .getElementById("domicilioAvisoAceptar")
+      .addEventListener("click", cerrarAvisoDomicilio);
+
+    avisoModal.addEventListener("click", event => {
+      if (event.target === avisoModal) {
+        cerrarAvisoDomicilio();
+      }
+    });
+  }
+
+  function mostrarAvisoDomicilio(titulo, mensaje) {
+    crearAvisoDomicilio();
+
+    document.getElementById(
+      "domicilioAvisoTitulo"
+    ).textContent = titulo;
+
+    document.getElementById(
+      "domicilioAvisoMensaje"
+    ).textContent = mensaje;
+
+    avisoModal.style.display = "flex";
+
+    document.getElementById(
+      "domicilioAvisoAceptar"
+    ).focus();
+  }
+
+  function cerrarAvisoDomicilio() {
+    if (avisoModal) {
+      avisoModal.style.display = "none";
+    }
+  }
 
   /* ============================================================
      CREAR INTERFAZ
@@ -193,6 +330,8 @@
     `;
 
     document.body.appendChild(datosModal);
+
+    crearAvisoDomicilio();
 
     insertarEstilos();
     conectarEventos();
@@ -395,7 +534,8 @@
         "Kelebek: no se encontró la función para continuar el pedido."
       );
 
-      alert(
+      mostrarAvisoDomicilio(
+        "No se pudo continuar",
         "No se pudo continuar el pedido. Inténtalo nuevamente."
       );
     }
@@ -470,7 +610,11 @@
           .trim();
 
         if (!nombre || !movil || !direccion) {
-          alert("Por favor, completa todos los campos.");
+          mostrarAvisoDomicilio(
+            "Datos incompletos",
+            "Por favor, completa todos los campos para solicitar la entrega a domicilio."
+          );
+
           return;
         }
 
@@ -484,7 +628,6 @@
 
         cerrarDatos();
 
-        // IMPORTANTE:
         // Después de guardar los datos, continúa el pedido
         // y permite que store.js prepare el mensaje de WhatsApp.
         continuarPedido();
@@ -503,16 +646,13 @@
       }
     });
 
-    // Cerrar con Escape.
+    // Cerrar avisos con Escape.
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        if (datosModal.style.display === "flex") {
-          cancelarDatos();
-        }
-
-        if (seguroModal.style.display === "flex") {
-          cerrarSeguro();
-        }
+      if (
+        event.key === "Escape" &&
+        avisoModal?.style.display === "flex"
+      ) {
+        cerrarAvisoDomicilio();
       }
     });
   }
@@ -568,6 +708,7 @@
 
       cerrarDatos();
       cerrarSeguro();
+      cerrarAvisoDomicilio();
     }
 
   };
