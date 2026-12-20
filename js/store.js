@@ -27,8 +27,6 @@
 
   let selectedCategory = "all";
   let searchTerm = "";
-
-  // Producto que está esperando la selección de moneda.
   let pendingProduct = null;
 
   // Compatibilidad con carritos anteriores.
@@ -53,17 +51,8 @@
   }
 
   /* ============================================================
-     CARRITO
+     PRECIOS Y OFERTAS
      ============================================================ */
-
-  function saveCart() {
-    localStorage.setItem(
-      "kelebek_cart",
-      JSON.stringify(cart)
-    );
-
-    renderCart();
-  }
 
   function activeOffer(productId) {
     const now = Date.now();
@@ -98,25 +87,73 @@
     };
   }
 
-  // Los precios se muestran uno debajo del otro.
+  /*
+   * PRECIOS DE LAS TARJETAS
+   * CUP y USD se generan como elementos independientes.
+   */
+
   function priceText(product) {
     const prices = productPrice(product);
 
-    return `
-      <span class="price-cup">
-        ${prices.cup !== null
-          ? `${money(prices.cup)} CUP`
-          : ""}
-      </span>
+    const cupHTML = prices.cup !== null &&
+      Number.isFinite(prices.cup)
+      ? `
+        <span class="price-cup"
+          style="
+            display:block !important;
+            width:100%;
+            color:#d4af37;
+            line-height:1.4;
+          ">
+          ${money(prices.cup)} CUP
+        </span>
+      `
+      : "";
 
-      ${prices.usd !== null
-        ? `<span class="price-usd">${money(prices.usd)} USD</span>`
-        : ""}
-    `;
+    const usdHTML = prices.usd !== null &&
+      Number.isFinite(prices.usd)
+      ? `
+        <span class="price-usd"
+          style="
+            display:block !important;
+            width:100%;
+            margin-top:3px;
+            color:#ffffff;
+            font-size:.82rem;
+            font-weight:700;
+            line-height:1.4;
+          ">
+          ${money(prices.usd)} USD
+        </span>
+      `
+      : "";
+
+    if (!cupHTML && !usdHTML) {
+      return `
+        <span class="price-cup">
+          Consultar precio
+        </span>
+      `;
+    }
+
+    return cupHTML + usdHTML;
   }
 
   /* ============================================================
-     SELECCIÓN DE MONEDA
+     CARRITO
+     ============================================================ */
+
+  function saveCart() {
+    localStorage.setItem(
+      "kelebek_cart",
+      JSON.stringify(cart)
+    );
+
+    renderCart();
+  }
+
+  /* ============================================================
+     SELECTOR DE MONEDA
      ============================================================ */
 
   function crearSelectorMoneda() {
@@ -190,7 +227,6 @@
           </button>
 
         </div>
-
       </div>
     `;
 
@@ -267,8 +303,8 @@
     const prices = productPrice(product);
 
     if (
-      currency === "cup" && prices.cup === null ||
-      currency === "usd" && prices.usd === null
+      (currency === "cup" && prices.cup === null) ||
+      (currency === "usd" && prices.usd === null)
     ) {
       alert("La moneda seleccionada no tiene precio disponible.");
       return;
@@ -287,7 +323,6 @@
 
     if (!product || product.is_available === false) return;
 
-    // La misma referencia puede tener una línea CUP y otra USD.
     const existing = cart.find(item =>
       item.id === id &&
       item.currency === currency
@@ -304,8 +339,6 @@
     }
 
     saveCart();
-
-    // Abrimos el carrito para que el cliente vea el producto añadido.
     openCart();
   }
 
@@ -369,7 +402,14 @@
             ${escapeHTML(product.description || "")}
           </p>
 
-          <div class="product-price">
+          <div class="product-price"
+               style="
+                 display:flex;
+                 flex-direction:column;
+                 align-items:flex-start;
+                 gap:3px;
+                 width:100%;
+               ">
 
             ${offer && product.price != null
               ? `<del>${money(product.price)} CUP</del>`
@@ -379,9 +419,18 @@
               ? `<del>${money(product.price_usd)} USD</del>`
               : ""}
 
-            <strong class="product-price-values">
-              ${priceText(product) || "Consultar precio"}
-            </strong>
+            <div class="product-price-values"
+                 style="
+                   display:flex !important;
+                   flex-direction:column !important;
+                   align-items:flex-start;
+                   width:100%;
+                   gap:3px;
+                 ">
+
+              ${priceText(product)}
+
+            </div>
 
           </div>
 
@@ -771,8 +820,6 @@
     lines.push("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     lines.push("");
 
-    /* INFORMACIÓN DE ENTREGA */
-
     if (domicilio.incluir) {
 
       const costoDomicilio = Number(domicilio.precio || 0);
@@ -890,7 +937,6 @@
      ============================================================ */
 
   function crearConfirmacionWhatsApp() {
-
     if ($("pedidoWhatsAppModal")) return;
 
     const modal = document.createElement("div");
@@ -898,14 +944,14 @@
     modal.id = "pedidoWhatsAppModal";
 
     modal.style.cssText = `
-      position: fixed;
-      inset: 0;
-      z-index: 11000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(0,0,0,.75);
+      position:fixed;
+      inset:0;
+      z-index:11000;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      background:rgba(0,0,0,.75);
     `;
 
     modal.innerHTML = `
@@ -947,18 +993,14 @@
             type="button"
             id="pedidoEnviadoSi"
             class="btn-primary">
-
             Sí, vaciar carrito
-
           </button>
 
           <button
             type="button"
             id="pedidoEnviadoNo"
             class="btn-secondary">
-
             No, conservar carrito
-
           </button>
 
         </div>
@@ -1008,7 +1050,6 @@
   }
 
   function revisarRegresoWhatsApp() {
-
     const pendiente =
       sessionStorage.getItem(
         "kelebek_pedido_pendiente"
@@ -1029,7 +1070,6 @@
   }
 
   function configurarRegresoWhatsApp() {
-
     crearConfirmacionWhatsApp();
 
     document.addEventListener(
@@ -1075,7 +1115,6 @@
      ============================================================ */
 
   async function loadStore() {
-
     const status = $("connectionStatus");
 
     try {
@@ -1203,7 +1242,6 @@
      ============================================================ */
 
   function setupEvents() {
-
     crearSelectorMoneda();
 
     $("categoriesNav")?.addEventListener(
@@ -1398,7 +1436,6 @@
       "href",
       CONFIG.mapsUrl
     );
-
   }
 
   /* ============================================================
